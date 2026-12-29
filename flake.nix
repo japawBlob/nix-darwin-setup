@@ -303,6 +303,7 @@
                   pkgs.tmux
                 ];
                 home.file = {
+                  ".hammerspoon/init.lua".source = ./hammerspoon/init.lua;
                   ".config/aerospace/aerospace.toml".source = ./aerospace/aerospace.toml;
                   # Karabiner rewrites its config, so link the whole directory to this
                   # checkout instead of the read-only nix store.
