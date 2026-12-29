@@ -303,6 +303,7 @@
                   pkgs.tmux
                 ];
                 home.file = {
+                  ".config/aerospace/aerospace.toml".source = ./aerospace/aerospace.toml;
                   # Karabiner rewrites its config, so link the whole directory to this
                   # checkout instead of the read-only nix store.
                   ".config/karabiner".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.config/nix-darwin/karabiner";
