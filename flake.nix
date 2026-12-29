@@ -303,6 +303,9 @@
                   pkgs.tmux
                 ];
                 home.file = {
+                  # Karabiner rewrites its config, so link the whole directory to this
+                  # checkout instead of the read-only nix store.
+                  ".config/karabiner".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.config/nix-darwin/karabiner";
                   ".config/wezterm/wezterm.lua" = {
                     enable = true;
                     text = ''
