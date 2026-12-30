@@ -275,6 +275,9 @@
                 home.sessionVariables = {
                   EDITOR = "nvim";
                   PYENV_ROOT = "$HOME/.pyenv";
+                  # gcloud writes refresh tokens in plaintext into ~/.config/gcloud/logs;
+                  # default retention is 30 days, keep it to 1.
+                  CLOUDSDK_CORE_MAX_LOG_DAYS = "1";
                 };
                 home.packages = [
                   pkgs.bat
@@ -299,8 +302,9 @@
                   pkgs.rclone
                   pkgs.uv
                   pkgs.opencode
-                  pkgs.claude-code
                   pkgs.tmux
+                  pkgs.bitwarden-cli
+                  pkgs.signal-desktop
                 ];
                 home.file = {
                   ".hammerspoon/init.lua".source = ./hammerspoon/init.lua;
@@ -414,7 +418,15 @@
                       HostName = "bastion.dev.turbonext.ai";
                       ForwardAgent = true;
                       User = "jakubj";
-                      IdentityFile = "~/.ssh/id_ed25519";
+                      IdentityFile = "~/.ssh/bastion-jakubj";
+                      IdentitiesOnly = true;
+                    };
+                    "bastion-gce" = {
+                      HostName = "bastion.dev.turbonext.ai";
+                      ForwardAgent = true;
+                      User = "gce";
+                      IdentityFile = "~/.ssh/bastion-gce-key";
+                      IdentitiesOnly = true;
                     };
                     "mamba" = {
                       HostName = "192.168.1.228";
@@ -432,6 +444,12 @@
                       HostName = "192.168.1.224";
                       ForwardAgent = true;
                       User = "localadmin";
+                      IdentityFile = "~/.ssh/id_ed25519";
+                    };
+                    "scrap-box" = {
+                      HostName = "100.99.163.109";
+                      ForwardAgent = true;
+                      User = "japaw";
                       IdentityFile = "~/.ssh/id_ed25519";
                     };
                   };
@@ -462,15 +480,28 @@
                   initContent = ''
                     eval "$(/opt/homebrew/bin/brew shellenv)"
                     source ~/.venv/bin/activate
+
+                    # Re-up gcloud CLI + application-default credentials, but only if
+                    # they have actually expired. A single login covers both.
+                    gcauth() {
+                      if gcloud auth print-access-token >/dev/null 2>&1 &&
+                         gcloud auth application-default print-access-token >/dev/null 2>&1; then
+                        echo "gcloud: credentials valid ($(gcloud config get-value account 2>/dev/null))"
+                      else
+                        gcloud auth login --update-adc
+                      fi
+                    }
                   '';
                   shellAliases = {
                     dwrs = "sudo darwin-rebuild switch --flake ~/.config/nix-darwin#tn-macbook";
                     dwe = "nvim ~/.config/nix-darwin/";
+                    claude = "~/.local/bin/claude";
                     ls = "eza --icons=always -x --sort type";
                     la = "eza --icons=always -x --sort type -la";
                     lst = "eza --icons=always -x --sort type --tree";
                     cd = "z";
                     vim = "nvim";
+                    gcl = "gcloud auth login --update-adc";
                   };
                 };
                 programs.zoxide = {
